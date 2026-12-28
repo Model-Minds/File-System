@@ -2,6 +2,7 @@ import { supabase } from "./supabase.js";
 
 const loginPage = "./login.html";
 const galleryPage = "./gallery.html";
+const googleOAuthButtons = document.querySelectorAll("[data-google-oauth]");
 const currentPage = window.location.pathname.split("/").pop().toLowerCase();
 const isAuthPage = currentPage === "login.html" || currentPage === "signup.html";
 
@@ -111,6 +112,51 @@ async function submitLogin(event) {
   }
 }
 
+let googleOAuthPending = false;
+
+async function startGoogleOAuth() {
+  if (googleOAuthPending) {
+    return;
+  }
+
+  googleOAuthPending = true;
+  googleOAuthButtons.forEach((button) => {
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    const label = button.querySelector("[data-google-button-label]");
+    if (label) {
+      label.textContent = "Connecting to Google…";
+    }
+  });
+  showMessage("", false);
+
+  try {
+    const redirectTo = new URL(galleryPage, window.location.href).href;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo },
+    });
+
+    if (error) {
+      throw error;
+    }
+  } catch (error) {
+    showMessage(
+      error instanceof Error ? error.message : "Could not start Google sign-in. Please try again.",
+      true,
+    );
+    googleOAuthPending = false;
+    googleOAuthButtons.forEach((button) => {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      const label = button.querySelector("[data-google-button-label]");
+      if (label) {
+        label.textContent = "Continue with Google";
+      }
+    });
+  }
+}
+
 export async function logout() {
   const { error } = await supabase.auth.signOut();
   if (error) {
@@ -121,6 +167,9 @@ export async function logout() {
 
 document.querySelector("#signup-form")?.addEventListener("submit", submitSignup);
 document.querySelector("#login-form")?.addEventListener("submit", submitLogin);
+googleOAuthButtons.forEach((button) => {
+  button.addEventListener("click", startGoogleOAuth);
+});
 
 document.querySelectorAll("[data-auth-logout]").forEach((button) => {
   button.addEventListener("click", async () => {
