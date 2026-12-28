@@ -2,6 +2,7 @@ import { supabase } from "./supabase.js";
 
 const loginPage = "./login.html";
 const galleryPage = "./gallery.html";
+const deployedAppBaseUrl = "https://model-minds.github.io/File-System/";
 const googleOAuthButtons = document.querySelectorAll("[data-google-oauth]");
 const currentPage = window.location.pathname.split("/").pop().toLowerCase();
 const isAuthPage = currentPage === "login.html" || currentPage === "signup.html";
@@ -131,7 +132,7 @@ async function startGoogleOAuth() {
   showMessage("", false);
 
   try {
-    const redirectTo = new URL(galleryPage, window.location.href).href;
+    const redirectTo = new URL(galleryPage, deployedAppBaseUrl).href;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo },
@@ -141,6 +142,7 @@ async function startGoogleOAuth() {
       throw error;
     }
   } catch (error) {
+    console.error("Could not start Google OAuth sign-in:", error);
     showMessage(
       error instanceof Error ? error.message : "Could not start Google sign-in. Please try again.",
       true,
