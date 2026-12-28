@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101116">
+    <title>Upload an image | ImageShare</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script type="module" src="./js/auth.js"></script>
+    <script type="module" src="./js/upload.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./gallery.html" aria-label="ImageShare gallery">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>ImageShare</span>
+      </a>
+      <nav class="upload-nav" aria-label="Account navigation">
+        <a class="nav-link" href="./gallery.html"><span aria-hidden="true">←</span> Back to gallery</a>
+        <details class="user-menu">
+          <summary class="user-menu-trigger" aria-label="Open account menu">
+            <span class="user-avatar" aria-hidden="true">U</span>
+            <span>Your account</span>
+            <svg class="chevron-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+          </summary>
+          <div class="user-menu-panel">
+            <a href="./gallery.html">Shared gallery</a>
+            <button type="button" data-auth-logout>Log out</button>
+          </div>
+        </details>
+      </nav>
+    </header>
+
+    <main class="upload-layout">
+      <section class="upload-card" aria-labelledby="page-title">
+        <div class="auth-heading upload-heading">
+          <p class="eyebrow">MAKE IT A MOMENT</p>
+          <h1 id="page-title">Share something beautiful</h1>
+          <p class="subheading">Bring a little inspiration to the community. JPG, PNG, or WEBP up to 5 MB.</p>
+        </div>
+
+        <form id="upload-form" class="upload-form">
+          <label class="file-picker" for="image-file">
+            <span class="file-picker-art" aria-hidden="true">
+              <span class="upload-orbit upload-orbit-one"></span>
+              <span class="upload-orbit upload-orbit-two"></span>
+              <svg viewBox="0 0 32 32"><path d="M16 21V5m0 0-6 6m6-6 6 6M6 19v7h20v-7"/></svg>
+            </span>
+            <span class="file-picker-title">Drop your image here</span>
+            <span class="file-picker-hint">or <span class="file-picker-browse">browse files</span> · JPG, JPEG, PNG, WEBP · max 5 MB</span>
+            <input
+              id="image-file"
+              name="image"
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+            >
+          </label>
+
+          <figure id="preview-container" class="image-preview" hidden>
+            <img id="image-preview" alt="Preview of the selected image">
+            <figcaption id="file-details" class="file-details"></figcaption>
+          </figure>
+
+          <div id="upload-progress" class="upload-progress" hidden>
+            <div class="progress-label">
+              <span>Uploading to your library</span>
+              <span data-upload-progress-label>In progress</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Image upload progress" aria-valuetext="Upload in progress">
+              <span class="progress-bar"></span>
+            </div>
+          </div>
+
+          <p class="form-message upload-message" data-upload-message role="status" aria-live="polite"></p>
+          <button id="upload-button" class="button button-primary upload-submit" type="submit" disabled>
+            <span>Share image</span><span aria-hidden="true">↗</span>
+          </button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

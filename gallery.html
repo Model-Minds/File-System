@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101116">
+    <title>Community gallery | ImageShare</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script type="module" src="./js/auth.js"></script>
+    <script type="module" src="./js/gallery.js"></script>
+  </head>
+  <body>
+    <header class="site-header gallery-header">
+      <a class="brand" href="./gallery.html" aria-label="ImageShare gallery">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>ImageShare</span>
+      </a>
+      <nav class="gallery-nav" aria-label="Account navigation">
+        <a class="nav-link" href="./gallery.html" aria-current="page">Explore</a>
+        <a class="button button-primary gallery-upload-link" href="./upload.html">Upload image</a>
+        <details class="user-menu">
+          <summary class="user-menu-trigger" aria-label="Open account menu">
+            <span class="user-avatar" aria-hidden="true">U</span>
+            <span class="account-email" data-account-email>Loading account…</span>
+            <svg class="chevron-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+          </summary>
+          <div class="user-menu-panel">
+            <span class="menu-label">SIGNED IN AS</span>
+            <span class="menu-account" data-account-menu-email>Loading account…</span>
+            <a href="./upload.html">Upload an image</a>
+            <button type="button" data-auth-logout>Log out</button>
+          </div>
+        </details>
+      </nav>
+    </header>
+
+    <main class="gallery-layout">
+      <section aria-labelledby="page-title">
+        <div class="gallery-heading">
+          <div>
+            <p class="eyebrow">A COMMUNITY OF PERSPECTIVES</p>
+            <h1 id="page-title">Shared gallery</h1>
+            <p class="subheading">A collection of moments shared by the ImageShare community.</p>
+          </div>
+        </div>
+
+        <p id="gallery-status" class="gallery-status" role="status" aria-live="polite">Loading images…</p>
+        <div id="gallery-empty" class="gallery-empty" hidden>
+          <span class="empty-icon" aria-hidden="true">✳</span>
+          <h2>No images yet</h2>
+          <p>Be the first to share a moment with the community.</p>
+          <a class="button button-primary" href="./upload.html">Upload an image</a>
+        </div>
+        <div id="gallery-skeletons" class="gallery-skeletons" aria-hidden="true">
+          <div class="skeleton-card skeleton-tall"></div>
+          <div class="skeleton-card skeleton-short"></div>
+          <div class="skeleton-card skeleton-medium"></div>
+          <div class="skeleton-card skeleton-short"></div>
+          <div class="skeleton-card skeleton-medium"></div>
+          <div class="skeleton-card skeleton-tall"></div>
+          <div class="skeleton-card skeleton-short"></div>
+          <div class="skeleton-card skeleton-medium"></div>
+        </div>
+        <div id="gallery-grid" class="gallery-grid" aria-live="polite" aria-busy="true"></div>
+        <button id="load-more" class="button button-secondary load-more-button" type="button" hidden>
+          Load more images
+        </button>
+      </section>
+    </main>
+
+    <dialog id="image-dialog" class="image-dialog" aria-label="Image preview">
+      <button id="close-image-dialog" class="dialog-close" type="button" aria-label="Close image preview">×</button>
+      <img id="dialog-image" alt="">
+      <p id="dialog-caption" class="dialog-caption"></p>
+    </dialog>
+
+    <dialog id="delete-dialog" class="delete-dialog" aria-labelledby="delete-dialog-title">
+      <h2 id="delete-dialog-title">Delete this image?</h2>
+      <p id="delete-dialog-message">This image will be removed from the gallery.</p>
+      <div class="delete-dialog-actions">
+        <button id="cancel-delete" class="button button-secondary" type="button">Cancel</button>
+        <button id="confirm-delete" class="button button-danger" type="button">Delete image</button>
+      </div>
+    </dialog>
+  </body>
+</html>
