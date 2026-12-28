@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101116">
+    <meta name="description" content="ImageShare — a place to share and discover images.">
+    <title>ImageShare</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #f5f5f1;
+        background: #101116;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        display: grid;
+        min-width: 320px;
+        min-height: 100vh;
+        min-height: 100svh;
+        place-items: center;
+        margin: 0;
+        padding: 24px;
+        background:
+          radial-gradient(ellipse at 15% 10%, rgba(116, 140, 81, 0.16), transparent 34rem),
+          radial-gradient(ellipse at 90% 85%, rgba(96, 82, 150, 0.14), transparent 32rem),
+          #101116;
+      }
+
+      .loading-panel {
+        display: grid;
+        justify-items: center;
+        gap: 18px;
+        width: min(100%, 380px);
+        padding: 40px 30px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 22px;
+        background: rgba(25, 27, 35, 0.82);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+        text-align: center;
+      }
+
+      .brand-mark {
+        display: flex;
+        width: 42px;
+        height: 42px;
+        align-items: end;
+        justify-content: center;
+        gap: 3px;
+        padding: 10px;
+        border: 1px solid rgba(195, 245, 106, 0.3);
+        border-radius: 14px;
+        background: rgba(195, 245, 106, 0.09);
+      }
+
+      .brand-mark span {
+        width: 5px;
+        border-radius: 4px 4px 2px 2px;
+        background: #c3f56a;
+      }
+
+      .brand-mark span:nth-child(1) {
+        height: 10px;
+        opacity: 0.7;
+      }
+
+      .brand-mark span:nth-child(2) {
+        height: 17px;
+      }
+
+      .brand-mark span:nth-child(3) {
+        height: 13px;
+        opacity: 0.82;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        letter-spacing: -0.045em;
+      }
+
+      #session-status,
+      #session-error {
+        margin: 0;
+        color: #9295a1;
+        font-size: 0.88rem;
+        line-height: 1.55;
+      }
+
+      #session-error {
+        color: #ff9a9f;
+      }
+
+      .spinner {
+        width: 24px;
+        height: 24px;
+        border: 2px solid rgba(195, 245, 106, 0.18);
+        border-top-color: #c3f56a;
+        border-radius: 50%;
+        animation: spin 850ms linear infinite;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .actions[hidden],
+      #session-error[hidden],
+      .spinner[hidden] {
+        display: none;
+      }
+
+      button,
+      .actions a {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 16px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #f5f5f1;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      button:hover,
+      .actions a:hover {
+        border-color: rgba(195, 245, 106, 0.38);
+        background: rgba(195, 245, 106, 0.08);
+      }
+
+      button:focus-visible,
+      .actions a:focus-visible {
+        outline: 3px solid rgba(195, 245, 106, 0.45);
+        outline-offset: 3px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="loading-panel">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <h1>ImageShare</h1>
+      <span id="session-spinner" class="spinner" aria-hidden="true"></span>
+      <p id="session-status" role="status" aria-live="polite">Checking your session…</p>
+      <p id="session-error" role="alert" hidden>We couldn’t verify your session. Check your connection and try again.</p>
+      <div id="session-actions" class="actions" hidden>
+        <button id="retry-session" type="button">Try again</button>
+        <a href="./login.html">Go to login</a>
+      </div>
+    </main>
+
+    <script type="module">
+      import { supabase } from "./js/supabase.js";
+
+      const status = document.querySelector("#session-status");
+      const errorMessage = document.querySelector("#session-error");
+      const spinner = document.querySelector("#session-spinner");
+      const actions = document.querySelector("#session-actions");
+      const retryButton = document.querySelector("#retry-session");
+
+      function redirect(path) {
+        window.location.replace(path);
+      }
+
+      function showError() {
+        spinner.hidden = true;
+        status.hidden = true;
+        errorMessage.hidden = false;
+        actions.hidden = false;
+      }
+
+      async function routeBySession() {
+        spinner.hidden = false;
+        status.hidden = false;
+        errorMessage.hidden = true;
+        actions.hidden = true;
+
+        try {
+          const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+          if (sessionError) {
+            throw sessionError;
+          }
+          if (!session) {
+            redirect("./login.html");
+            return;
+          }
+
+          const { data: { user }, error: userError } = await supabase.auth.getUser();
+          if (userError) {
+            if (userError.name === "AuthSessionMissingError" || userError.status === 401) {
+              redirect("./login.html");
+              return;
+            }
+            throw userError;
+          }
+
+          redirect(user ? "./gallery.html" : "./login.html");
+        } catch (error) {
+          console.error("Could not verify the ImageShare session:", error);
+          showError();
+        }
+      }
+
+      retryButton.addEventListener("click", routeBySession);
+      routeBySession();
+    </script>
+  </body>
+</html>
